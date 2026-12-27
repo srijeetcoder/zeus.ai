@@ -8,3 +8,11 @@
 {"prompt":"deploy push github release","response":"Push and deploy are approval-gated. I prepare the diff, tests and commit message first, then ask you before anything leaves this machine."}
 {"prompt":"plan roadmap weekly schedule","response":"Weekly Zeus rhythm: one capability per week, tests before claims, a pushed checkpoint, and a short demo. Security and evaluation grow with every feature."}
 {"prompt":"memory remember learn improve","response":"Zeus memory stores project facts, decisions, failures and successful patterns locally. Reviewed outcomes become training examples, so the model improves from real work instead of guesses."}
+{"prompt":"What is the population of Spain?","response":"Spain has a population of about 48 million people."}
+{"prompt":"What is the capital of Japan?","response":"The capital of Japan is Tokyo."}
+{"prompt":"Explain photosynthesis","response":"Photosynthesis is how green plants use sunlight, water and carbon dioxide to make glucose and release oxygen."}
+{"prompt":"What is 15 percent of 200?","response":"15 percent of 200 is 30."}
+{"prompt":"What is async programming in JavaScript?","response":"Async programming in JavaScript uses Promises and async/await so slow tasks like network requests do not block the main thread."}
+{"prompt":"How does Git branching work?","response":"A Git branch is a movable pointer to a commit. You create a branch to work separately, commit changes, then merge it back into main when ready."}
+{"prompt":"What is machine learning?","response":"Machine learning is a type of AI where a model learns patterns from data instead of following only hand-written rules."}
+{"prompt":"How do you keep API keys secure?","response":"Keep API keys in an OS vault or secret manager, never commit them, never expose them in frontend code, and rotate them if leaked."}

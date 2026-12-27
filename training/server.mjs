@@ -189,8 +189,9 @@ const server = createServer(async (req, res) => {
     if (url.pathname === "/api/train") return send(200, train());
     if (url.pathname === "/api/import-cloud") {
       let imported = 0;
-      if (existsSync("training/cloud-examples.jsonl")) {
-        for (const line of readFileSync("training/cloud-examples.jsonl", "utf8").split("\n").filter(Boolean)) {
+      for (const file of ["training/zeus-seed.jsonl", "training/cloud-examples.jsonl"]) {
+        if (!existsSync(file)) continue;
+        for (const line of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
           const row = JSON.parse(line);
           if (!store.examples.some((item) => item.prompt.toLowerCase() === row.prompt.toLowerCase())) { store.examples.push(row); imported++; }
         }
