@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, appendFileSync } from "node:fs";
+import { existsSync, readFileSync, appendFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const minutes = Math.min(330, Math.max(1, Number(process.env.ZEUS_CLOUD_MINUTES || 300)));
 const deadline = Date.now() + minutes * 60 * 1000;
@@ -46,11 +46,21 @@ while (Date.now() < deadline) {
       appendFileSync("training/cloud-examples.jsonl", JSON.stringify({ prompt: q.slice(0, 500), response: a.slice(0, 4000) }) + "\n");
       learned++;
       console.log(`${teacher.provider} learned ${learned}: ${q}`);
+      if (learned % 100 === 0) {
+        try {
+          const expansion = await callTeacher(teacher.provider, teacher.key, cycle + 100000);
+          const topics = JSON.parse(readFileSync("training/topics.json", "utf8"));
+          const candidates = expansion.split("\n").map((line) => line.replace(/^[-*0-9.\s]+/, "").trim()).filter((line) => line.length > 2 && line.length < 80);
+          for (const candidate of candidates.slice(0, 20)) if (!topics.includes(candidate)) topics.push(candidate);
+          writeFileSync("training/topics.json", JSON.stringify(topics, null, 2) + "\n");
+          console.log(`Curriculum expanded to ${topics.length} topics`);
+        } catch {}
+      }
       if (process.env.GITHUB_ACTIONS && learned % 50 === 0) {
         try {
           execFileSync("git", ["config", "user.name", "zeus-training"]);
           execFileSync("git", ["config", "user.email", "zeus-training@users.noreply.github.com"]);
-          execFileSync("git", ["add", "training/cloud-examples.jsonl", "training/cloud-docs.jsonl"]);
+          execFileSync("git", ["add", "training/cloud-examples.jsonl", "training/cloud-docs.jsonl", "training/topics.json"]);
           execFileSync("git", ["commit", "-m", "Cloud training examples"]);
           execFileSync("git", ["push"]);
           console.log("Checkpoint committed to GitHub");

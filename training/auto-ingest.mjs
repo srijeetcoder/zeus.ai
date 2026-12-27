@@ -20,7 +20,7 @@ console.log(`Auto-ingest added ${added} documents`);
 const topics = JSON.parse(readFileSync("training/topics.json", "utf8"));
 let studied = 0;
 for (const topic of topics) {
-  if (studied >= 25) break;
+  if (studied >= 50) break;
   const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`;
   if (existing.has(url)) continue;
   try {
