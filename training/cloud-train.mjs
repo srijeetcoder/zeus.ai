@@ -1,0 +1,55 @@
+import { existsSync, readFileSync, appendFileSync } from "node:fs";
+const minutes = Math.min(330, Math.max(1, Number(process.env.ZEUS_CLOUD_MINUTES || 300)));
+const deadline = Date.now() + minutes * 60 * 1000;
+const prompt = process.env.ZEUS_INITIAL_PROMPT || "Train Zeus as a secure AI conductor and accurate general assistant. Generate diverse, high-quality examples covering general knowledge, programming, security, planning, testing, research and clear explanations. Increase difficulty and avoid duplicates.";
+const teachers = [
+  ...(process.env.GROQ_API_KEY ? [{ provider: "groq", key: process.env.GROQ_API_KEY }] : []),
+  ...(process.env.GEMINI_API_KEY ? [{ provider: "gemini", key: process.env.GEMINI_API_KEY }] : []),
+];
+if (!teachers.length) throw new Error("Set GROQ_API_KEY and/or GEMINI_API_KEY as GitHub Actions secrets");
+const existing = new Set();
+for (const file of ["training/zeus-seed.jsonl", "training/cloud-examples.jsonl"]) {
+  if (!existsSync(file)) continue;
+  for (const line of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
+    try { existing.add(JSON.parse(line).prompt.toLowerCase()); } catch {}
+  }
+}
+async function callTeacher(provider, key, cycle) {
+  const text = `${prompt}\n\nCycle ${cycle}, teacher ${provider}. Create ONE new training example. Return exactly:\nQ: <question or task>\nA: <accurate useful answer>`;
+  if (provider === "groq") {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: JSON.stringify({ model: "openai/gpt-oss-20b", messages: [{ role: "user", content: text }], temperature: 0.7 }) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(`Groq ${response.status}`);
+    return data.choices?.[0]?.message?.content || "";
+  }
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ parts: [{ text }] }] }) });
+  const data = await response.json();
+  if (!response.ok) throw new Error(`Gemini ${response.status}`);
+  return data.candidates?.[0]?.content?.parts?.map((part) => part.text).join("") || "";
+}
+let learned = 0;
+let cycle = 0;
+const cooldown = {};
+while (Date.now() < deadline) {
+  cycle++;
+  for (const teacher of teachers) {
+    if (Date.now() >= deadline) break;
+    if ((cooldown[teacher.provider] || 0) > Date.now()) continue;
+    try {
+      const answer = await callTeacher(teacher.provider, teacher.key, cycle);
+      const q = answer.match(/Q:\s*(.+)/i)?.[1]?.trim();
+      const a = answer.match(/A:\s*([\s\S]+)/i)?.[1]?.trim();
+      if (!q || !a || existing.has(q.toLowerCase())) continue;
+      existing.add(q.toLowerCase());
+      appendFileSync("training/cloud-examples.jsonl", JSON.stringify({ prompt: q.slice(0, 500), response: a.slice(0, 4000) }) + "\n");
+      learned++;
+      console.log(`${teacher.provider} learned ${learned}: ${q}`);
+    } catch (error) {
+      console.log(`${teacher.provider} cooldown: ${error.message}`);
+      cooldown[teacher.provider] = Date.now() + 10 * 60 * 1000;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+  }
+  if (teachers.every((teacher) => (cooldown[teacher.provider] || 0) > Date.now())) await new Promise((resolve) => setTimeout(resolve, 30000));
+}
+console.log(`Cloud training learned ${learned} examples`);
