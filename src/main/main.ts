@@ -4,6 +4,9 @@ import { writeFileSync } from "node:fs";
 import { createPlan } from "../core/planner";
 import { appendAudit, type AuditEntry } from "../core/audit";
 import { Vault } from "./vault";
+import { PROVIDERS } from "../core/providers";
+import { routeTask } from "../core/router";
+import { callOpenAiCompatible } from "./providerClient";
 const audit: AuditEntry[] = [];
 let vault: Vault;
 function assertString(value: unknown, max = 4000): string {
@@ -36,6 +39,32 @@ app.whenReady().then(() => {
     return plan;
   });
   ipcMain.handle("zeus:security-status", () => ({ vaultAvailable: vault.available(), credentialNames: vault.listNames(), auditEntries: audit.length }));
+  ipcMain.handle("zeus:providers", () => PROVIDERS.map((provider) => ({ ...provider, configured: provider.id === "zeus-local" || Boolean(provider.credentialName && vault.listNames().includes(provider.credentialName)) })));
+  ipcMain.handle("zeus:save-key", (_event, name: unknown, value: unknown) => {
+    const credentialName = assertString(name, 64);
+    const secret = assertString(value, 500);
+    if (!PROVIDERS.some((provider) => provider.credentialName === credentialName)) throw new Error("Unknown provider credential");
+    if (secret.trim().length < 8) throw new Error("Key looks too short");
+    vault.set(credentialName, secret.trim());
+    appendAudit(audit, "vault.key_saved", credentialName);
+    return { saved: credentialName, credentialNames: vault.listNames() };
+  });
+  ipcMain.handle("zeus:run", async (_event, task: unknown) => {
+    const text = assertString(task);
+    const plan = createPlan(text);
+    const route = routeTask(text, vault.listNames());
+    appendAudit(audit, "task.routed", `${route.provider.id}: ${text}`);
+    let response: string;
+    if (route.provider.id === "zeus-local") {
+      response = `Zeus Core is handling this locally. ${route.reason} Add a Groq, OpenRouter or OpenAI key in Keys and I will route coding/research tasks to that model automatically, with the same approval gates.`;
+    } else {
+      const key = route.provider.credentialName ? vault.getForMainProcessOnly(route.provider.credentialName) : null;
+      if (!key) throw new Error(`${route.provider.label} key is missing from the vault`);
+      response = await callOpenAiCompatible(route.provider, key, text);
+    }
+    appendAudit(audit, "task.completed", route.provider.id);
+    return { plan, provider: route.provider.label, reason: route.reason, response };
+  });
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

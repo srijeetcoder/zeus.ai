@@ -26,3 +26,14 @@ test("audit hash chain detects tampering", () => {
   entries[0].detail = "tampered";
   assert.equal(verifyAudit(entries), false);
 });
+
+import { routeTask } from "../src/core/router";
+import { assertAllowedEndpoint } from "../src/core/providers";
+test("router stays local without keys and uses configured provider with key", () => {
+  assert.equal(routeTask("build and test an app", []).provider.id, "zeus-local");
+  assert.equal(routeTask("build and test an app", ["GROQ_API_KEY"]).provider.id, "groq");
+});
+test("provider endpoints are allowlisted", () => {
+  assert.equal(assertAllowedEndpoint("https://api.groq.com/openai/v1/chat/completions").hostname, "api.groq.com");
+  assert.throws(() => assertAllowedEndpoint("https://evil.example/v1/chat/completions"));
+});
