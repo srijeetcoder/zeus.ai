@@ -118,6 +118,7 @@ async function ingestText(){showParams(await post('/api/ingest',{title:title.val
 async function ingestUrl(){showParams(await post('/api/ingest-url',{url:url.value}))}
 async function ingestPdf(){const f=pdf.files[0];const r=await fetch('/api/ingest-pdf?name='+encodeURIComponent(f.name),{method:'POST',body:await f.arrayBuffer()});const j=await r.json();if(!r.ok)throw alert(j.error);showParams(j)}
 async function train(){showParams(await post('/api/train',{}))}
+async function importCloud(){const j=await post('/api/import-cloud',{});params.textContent='Imported '+j.imported+' cloud examples\n'+JSON.stringify(j.model,null,2)}
 async function ask(){const j=await post('/api/ask',{question:question.value});answer.textContent=j.answer+'\\n\\nScore: '+j.score+' · Source: '+(j.source||'none')}
 async function startAuto(){const j=await post('/api/auto-start',{groqKey:groqKey.value,geminiKey:geminiKey.value,initialPrompt:initialPrompt.value});groqKey.value='';geminiKey.value='';autoOut.textContent=JSON.stringify(j,null,2);pollAuto()}
 async function stopAuto(){const j=await post('/api/auto-stop',{});autoOut.textContent=JSON.stringify(j,null,2);if(j.model)showParams(j.model)}
@@ -186,6 +187,16 @@ const server = createServer(async (req, res) => {
     if (url.pathname === "/api/ingest-url") { const text = await fetchLink(String(data.url)); store.docs.push({ title: String(data.url).slice(0, 120), text, source: "link" }); return send(200, train()); }
     if (url.pathname === "/api/ingest-pdf") { store.docs.push({ title: url.searchParams.get("name") || "PDF", text: pdfText(raw), source: "pdf" }); return send(200, train()); }
     if (url.pathname === "/api/train") return send(200, train());
+    if (url.pathname === "/api/import-cloud") {
+      let imported = 0;
+      if (existsSync("training/cloud-examples.jsonl")) {
+        for (const line of readFileSync("training/cloud-examples.jsonl", "utf8").split("\n").filter(Boolean)) {
+          const row = JSON.parse(line);
+          if (!store.examples.some((item) => item.prompt.toLowerCase() === row.prompt.toLowerCase())) { store.examples.push(row); imported++; }
+        }
+      }
+      return send(200, { imported, model: train() });
+    }
     if (url.pathname === "/api/ask") return send(200, ask(String(data.question || "")));
     if (url.pathname === "/api/teach") {
       const topic = String(data.topic || "").slice(0, 2000);

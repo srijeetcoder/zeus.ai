@@ -15,7 +15,8 @@
     "auto-train": "node training/auto-train.mjs",
     "export-dataset": "node training/export-dataset.mjs",
     "kaggle-push": "node training/kaggle-push.mjs",
-    "benchmark": "node training/benchmark.mjs"
+    "benchmark": "node training/benchmark.mjs",
+    "training-status": "node training/status.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
