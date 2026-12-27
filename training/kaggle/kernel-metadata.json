@@ -1,13 +1,15 @@
 {
-  "id": "csrijeet/zeus-training",
-  "title": "Zeus Training",
+  "id": "csrijeet/zeus-training-run",
+  "title": "Zeus Training Run",
   "code_file": "train.py",
   "language": "python",
   "kernel_type": "script",
   "is_private": true,
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": ["csrijeet/zeus-training"],
+  "dataset_sources": [
+    "csrijeet/zeus-training"
+  ],
   "competition_sources": [],
   "kernel_sources": []
 }
