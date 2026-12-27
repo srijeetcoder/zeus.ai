@@ -28,6 +28,7 @@ async function callTeacher(provider, key, cycle) {
   if (!response.ok) throw new Error(`Gemini ${response.status}`);
   return data.candidates?.[0]?.content?.parts?.map((part) => part.text).join("") || "";
 }
+try { execFileSync("node", ["training/auto-ingest.mjs"], { stdio: "inherit" }); } catch {}
 let learned = 0;
 let cycle = 0;
 const cooldown = {};
@@ -49,7 +50,7 @@ while (Date.now() < deadline) {
         try {
           execFileSync("git", ["config", "user.name", "zeus-training"]);
           execFileSync("git", ["config", "user.email", "zeus-training@users.noreply.github.com"]);
-          execFileSync("git", ["add", "training/cloud-examples.jsonl"]);
+          execFileSync("git", ["add", "training/cloud-examples.jsonl", "training/cloud-docs.jsonl"]);
           execFileSync("git", ["commit", "-m", "Cloud training examples"]);
           execFileSync("git", ["push"]);
           console.log("Checkpoint committed to GitHub");

@@ -197,6 +197,12 @@ const server = createServer(async (req, res) => {
           if (!store.examples.some((item) => item.prompt.toLowerCase() === row.prompt.toLowerCase())) { store.examples.push(row); imported++; }
         }
       }
+      if (existsSync("training/cloud-docs.jsonl")) {
+        for (const line of readFileSync("training/cloud-docs.jsonl", "utf8").split("\n").filter(Boolean)) {
+          const doc = JSON.parse(line);
+          if (!store.docs.some((item) => item.title === doc.title)) { store.docs.push({ title: doc.title, text: doc.text }); imported++; }
+        }
+      }
       return send(200, { imported, model: train() });
     }
     if (url.pathname === "/api/ask") return send(200, ask(String(data.question || "")));

@@ -1,0 +1,7 @@
+[
+  { "title": "React documentation", "url": "https://react.dev/learn" },
+  { "title": "Node.js documentation", "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs" },
+  { "title": "Electron security", "url": "https://www.electronjs.org/docs/latest/tutorial/security" },
+  { "title": "MDN JavaScript", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript" },
+  { "title": "Git documentation", "url": "https://git-scm.com/doc" }
+]
