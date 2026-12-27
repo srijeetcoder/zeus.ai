@@ -112,7 +112,8 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><title>Zeus Train
 <section class="card"><h2>4. Continuous dual-teacher training</h2><input id="groqKey" type="password" placeholder="Groq API key, memory only"><input id="geminiKey" type="password" placeholder="Gemini API key, memory only"><textarea id="initialPrompt" rows="6" placeholder="Initial prompt: Train Zeus to become a secure AI conductor that can plan, code, test, research and explain general knowledge accurately."></textarea><button onclick="startAuto()">Start until I interrupt</button> <button onclick="stopAuto()">Interrupt</button><pre id="autoOut">Idle</pre></section>
 <section class="card"><h2>5. Teach one topic</h2><select id="provider"><option value="groq">Groq</option><option value="gemini">Gemini</option></select><input id="key" type="password" placeholder="API key, memory only, never saved"><textarea id="topic" rows="3" placeholder="Topic or question Zeus should learn"></textarea><button onclick="teach()">Ask teacher, learn, retrain</button><pre id="teachOut"></pre></section></div></main>
 <script>
-const post=async(path,data)=>{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||'Failed');return j};
+const post=async(path,data)=>{try{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||'Failed');return j}catch(e){alert(e.message);throw e}};
+window.addEventListener('error',e=>alert(e.message));
 const showParams=m=>params.textContent=JSON.stringify(m,null,2);
 async function ingestText(){showParams(await post('/api/ingest',{title:title.value||'Pasted text',text:text.value}))}
 async function ingestUrl(){showParams(await post('/api/ingest-url',{url:url.value}))}
