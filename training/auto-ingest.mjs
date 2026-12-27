@@ -32,7 +32,7 @@ for (const topic of topics) {
     studied++;
     console.log(`Studied ${topic}`);
   } catch {}
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await new Promise((resolve) => setTimeout(resolve, 100));
 }
 const books = JSON.parse(readFileSync("training/books.json", "utf8"));
 for (const book of books) {

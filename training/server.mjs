@@ -159,7 +159,7 @@ async function runAutoJob(job) {
         job.log.push(`${teacherInfo.provider}: ${message} Cooling down ${Math.round(waitMs / 1000)}s, other teacher continues.`);
         job.log = job.log.slice(-40);
       }
-      await new Promise((resolve) => setTimeout(resolve, 1200));
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
     if (teachers.every((teacherInfo) => (cooldownUntil[teacherInfo.provider] || 0) > Date.now())) {
       job.log.push("Both teachers cooling down. Training pauses automatically and resumes after cooldown.");

@@ -70,7 +70,7 @@ while (Date.now() < deadline) {
       console.log(`${teacher.provider} cooldown: ${error.message}`);
       cooldown[teacher.provider] = Date.now() + 10 * 60 * 1000;
     }
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await new Promise((resolve) => setTimeout(resolve, 250));
   }
   if (teachers.every((teacher) => (cooldown[teacher.provider] || 0) > Date.now())) await new Promise((resolve) => setTimeout(resolve, 30000));
 }
