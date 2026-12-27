@@ -16,3 +16,4 @@
 {"prompt":"How does Git branching work?","response":"A Git branch is a movable pointer to a commit. You create a branch to work separately, commit changes, then merge it back into main when ready."}
 {"prompt":"What is machine learning?","response":"Machine learning is a type of AI where a model learns patterns from data instead of following only hand-written rules."}
 {"prompt":"How do you keep API keys secure?","response":"Keep API keys in an OS vault or secret manager, never commit them, never expose them in frontend code, and rotate them if leaked."}
+{"prompt":"What is React?","response":"React is a JavaScript library for building user interfaces with reusable components and state."}

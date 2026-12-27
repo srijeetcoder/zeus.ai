@@ -48,10 +48,10 @@ function ask(question) {
     const promptHits = terms.filter((term) => promptTerms.has(term)).length;
     const promptCoverage = terms.length ? promptHits / terms.length : 0;
     const base = terms.reduce((sum, term) => sum + (doc.terms.includes(term) ? (store.model.idf[term] || 1) : 0), 0);
-    return { doc, score: base * (0.35 + promptCoverage * 2) + promptHits * 3 };
+    return { doc, promptCoverage, score: base * (0.35 + promptCoverage * 2) + promptHits * 3 };
   }).sort((a, b) => b.score - a.score);
   const best = ranked[0];
-  if (!best || best.score <= 0) return { answer: "I don't know that yet. Ingest a link, PDF or text about it, or use Teach with Gemini/Groq, then ask again.", score: 0, source: null };
+  if (!best || best.score <= 0 || (best.doc.prompt && best.promptCoverage < 0.34)) return { answer: "I don't know that yet. Ingest a link, PDF or text about it, or use Teach with Gemini/Groq, then ask again.", score: 0, source: null };
   return { answer: best.doc.answer.slice(0, 1200), score: Number(best.score.toFixed(3)), source: best.doc.title };
 }
 function assertPublicUrl(value) {
