@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createPlan } from "../src/core/planner";
+import { decide, requiresApproval } from "../src/core/permissions";
+import { redact } from "../src/core/redact";
+import { appendAudit, verifyAudit, type AuditEntry } from "../src/core/audit";
+test("planner gates deploy and push", () => {
+  const plan = createPlan("Build the app, push to GitHub and deploy it");
+  assert.equal(plan.risk, "high");
+  assert.equal(plan.steps.find((s) => s.action === "deploy")?.requiresApproval, true);
+  assert.equal(plan.steps.find((s) => s.action === "push")?.requiresApproval, true);
+});
+test("permissions ask before sensitive actions", () => {
+  assert.equal(requiresApproval("delete"), true);
+  assert.equal(decide("delete", false), "ask");
+  assert.equal(decide("test", false), "allow");
+});
+test("redaction removes secrets", () => {
+  assert.equal(redact("api_key=abc123 token: xyz").includes("abc123"), false);
+});
+test("audit hash chain detects tampering", () => {
+  const entries: AuditEntry[] = [];
+  appendAudit(entries, "plan.created", "api_key=secret-value", "2026-12-27T00:00:00.000Z");
+  assert.equal(entries[0].detail.includes("secret-value"), false);
+  assert.equal(verifyAudit(entries), true);
+  entries[0].detail = "tampered";
+  assert.equal(verifyAudit(entries), false);
+});
