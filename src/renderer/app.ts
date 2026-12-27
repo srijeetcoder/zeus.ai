@@ -29,7 +29,7 @@ async function createPlan(): Promise<void> {
   threadEl.innerHTML = `<div class="message user">${escapeHtml(task)}</div><div class="message zeus">Zeus is routing this task…</div>`;
   const result = await zeus.run(task);
   const plan = result.plan;
-  threadEl.innerHTML = `<div class="message user">${escapeHtml(task)}</div><div class="message zeus"><p>${escapeHtml(result.response)}</p><small>${escapeHtml(result.provider)} · ${escapeHtml(result.reason)}</small><h2 style="margin-top:18px">${escapeHtml(plan.risk.toUpperCase())} risk plan</h2><ol>${plan.steps.map((s) => `<li><strong>${escapeHtml(s.title)}</strong><span class="badge">${escapeHtml(s.action)}</span>${s.requiresApproval ? '<span class="badge">approval required</span>' : ""}<br><small>${escapeHtml(s.acceptance)}</small></li>`).join("")}</ol><h3>Guardrails</h3><ul>${plan.guardrails.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul></div>`;
+  threadEl.innerHTML = `<div class="message user">${escapeHtml(task)}</div><div class="message zeus"><p>${escapeHtml(result.response)}</p><small>${escapeHtml(result.provider)} · ${escapeHtml(result.reason)}</small><details class="plan-details"><summary>${escapeHtml(plan.risk.toUpperCase())} risk plan</summary><ol>${plan.steps.map((s) => `<li><strong>${escapeHtml(s.title)}</strong><span class="badge">${escapeHtml(s.action)}</span>${s.requiresApproval ? '<span class="badge">approval required</span>' : ""}<br><small>${escapeHtml(s.acceptance)}</small></li>`).join("")}</ol><h3>Guardrails</h3><ul>${plan.guardrails.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul></details></div>`;
   threadEl.scrollTop = threadEl.scrollHeight;
 }
 document.querySelector("#plan")!.addEventListener("click", () => { void createPlan(); });

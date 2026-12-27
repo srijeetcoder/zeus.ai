@@ -16,8 +16,7 @@ export function answerLocal(task: string, plan: TaskPlan): string {
   const opening = best && best.score > 0
     ? best.doc.response
     : `Got it. I'll treat this as a ${plan.risk}-risk task and work through it locally with Zeus Core.`;
-  const steps = plan.steps.map((step, index) => `${index + 1}. ${step.title}`).join("\n");
-  return `${opening}\n\nMy plan:\n${steps}\n\nI work without API keys. External models are optional workers, never required.`;
+  return `${opening}\n\nI work without API keys. External models are optional workers, never required.`;
 }
 export function localModelStats(): { examples: number; terms: number; version: number } {
   return { examples: model.docs.length, terms: Object.keys(model.idf).length, version: model.version };
