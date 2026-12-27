@@ -1,12 +1,13 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#101014;--panel:#17171c;--panel-2:#1e1e24;--text:#f2f2f3;--muted:#a1a1aa;--border:#2a2a32;--accent:#f5c542;--accent-text:#17130a;--glass:rgba(28,28,34,.58);--glass-border:rgba(255,255,255,.10);--shadow:0 24px 70px rgba(0,0,0,.35)}
-html[data-theme="light"]{color-scheme:light;--bg:#f7f7f5;--panel:#ffffff;--panel-2:#f0f0ee;--text:#1c1c1e;--muted:#6b6b70;--border:#e3e3df;--accent:#17171c;--accent-text:#ffffff;--glass:rgba(255,255,255,.58);--glass-border:rgba(20,20,25,.10);--shadow:0 24px 70px rgba(30,30,40,.12)}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+:root{color-scheme:dark;--bg:#0c0c0e;--panel:rgba(255,255,255,.045);--panel-2:rgba(255,255,255,.085);--text:#f4f4f5;--muted:#a3a3ad;--border:rgba(255,255,255,.10);--accent:#f4f4f5;--accent-text:#111113;--glass:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 42%,rgba(255,255,255,.025));--glass-border:rgba(255,255,255,.16);--shadow:0 28px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14)}
+html[data-theme="light"] body{background:radial-gradient(900px 560px at 78% -10%,rgba(255,255,255,.95),transparent 62%),radial-gradient(700px 520px at 8% 105%,rgba(120,120,130,.16),transparent 60%),var(--bg)}
+html[data-theme="light"]{color-scheme:light;--bg:#ececea;--panel:rgba(255,255,255,.72);--panel-2:rgba(20,20,24,.065);--text:#17171a;--muted:#68686f;--border:rgba(20,20,24,.10);--accent:#17171a;--accent-text:#ffffff;--glass:linear-gradient(155deg,rgba(255,255,255,.82),rgba(255,255,255,.48) 45%,rgba(255,255,255,.30));--glass-border:rgba(255,255,255,.78);--shadow:0 28px 80px rgba(35,35,45,.16),inset 0 1px 0 rgba(255,255,255,.95)}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 560px at 78% -10%,rgba(255,255,255,.10),transparent 62%),radial-gradient(700px 520px at 8% 105%,rgba(255,255,255,.055),transparent 60%),var(--bg);color:var(--text);height:100vh;overflow:hidden}
 button,textarea{font:inherit}
 .shell{display:grid;grid-template-columns:272px 1fr;height:100vh}
-.sidebar{margin:14px 0 14px 14px;padding:18px 14px;border:1px solid var(--glass-border);border-radius:22px;background:var(--glass);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px}
+.sidebar{margin:14px 0 14px 14px;padding:18px 14px;border:1px solid var(--glass-border);border-radius:22px;background:var(--glass);backdrop-filter:blur(28px) saturate(130%);-webkit-backdrop-filter:blur(28px) saturate(130%);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px;font-size:17px}
-.mark{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#f5c542;color:#17130a;font-weight:900}
+.mark{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--accent);color:var(--accent-text);font-weight:900}
 .new-task{border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:var(--accent-text);font-weight:700;cursor:pointer;text-align:left}
 .nav,.side-section{display:flex;flex-direction:column;gap:3px}
 .nav-item,.recent{border:0;background:transparent;color:var(--muted);text-align:left;padding:9px 11px;border-radius:10px;cursor:pointer}
@@ -30,7 +31,7 @@ button,textarea{font:inherit}
 .message ol,.message ul{margin:0;padding-left:22px}.message li{margin:10px 0}
 .badge{display:inline-block;font-size:11px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;margin-left:8px;color:var(--muted);vertical-align:2px}
 small{color:var(--muted)}
-.composer{max-width:860px;width:100%;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+.composer{max-width:860px;width:100%;margin:0 auto;background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;padding:14px;box-shadow:var(--shadow);backdrop-filter:blur(24px) saturate(130%);-webkit-backdrop-filter:blur(24px) saturate(130%)}
 .composer textarea{width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);padding:6px 6px 10px;line-height:1.5}
 .composer textarea::placeholder{color:var(--muted)}
 .composer-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
