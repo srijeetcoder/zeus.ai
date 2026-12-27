@@ -75,3 +75,4 @@ while (Date.now() < deadline) {
   if (teachers.every((teacher) => (cooldown[teacher.provider] || 0) > Date.now())) await new Promise((resolve) => setTimeout(resolve, 30000));
 }
 console.log(`Cloud training learned ${learned} examples`);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Zeus training\n\nLearned this run: ${learned}\nTotal known examples: ${existing.size}\n`);
