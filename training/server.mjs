@@ -24,7 +24,7 @@ function chunks(text) {
 }
 function train() {
   const docs = [
-    ...store.examples.map((row) => ({ title: "Q&A", text: `${row.prompt} ${row.response}`, answer: row.response })),
+    ...store.examples.map((row) => ({ title: "Q&A", prompt: row.prompt, text: `${row.prompt} ${row.prompt} ${row.prompt} ${row.response}`, answer: row.response })),
     ...store.docs.flatMap((doc) => chunks(doc.text).map((text) => ({ title: doc.title, text, answer: text }))),
   ].map((doc) => ({ ...doc, terms: tokenize(doc.text) }));
   const df = {};
@@ -43,7 +43,13 @@ function publicModel() {
 function ask(question) {
   if (!store.model) train();
   const terms = tokenize(question);
-  const ranked = store.model.docs.map((doc) => ({ doc, score: terms.reduce((sum, term) => sum + (doc.terms.includes(term) ? (store.model.idf[term] || 1) : 0), 0) })).sort((a, b) => b.score - a.score);
+  const ranked = store.model.docs.map((doc) => {
+    const promptTerms = new Set(tokenize(doc.prompt || ""));
+    const promptHits = terms.filter((term) => promptTerms.has(term)).length;
+    const promptCoverage = terms.length ? promptHits / terms.length : 0;
+    const base = terms.reduce((sum, term) => sum + (doc.terms.includes(term) ? (store.model.idf[term] || 1) : 0), 0);
+    return { doc, score: base * (0.35 + promptCoverage * 2) + promptHits * 3 };
+  }).sort((a, b) => b.score - a.score);
   const best = ranked[0];
   if (!best || best.score <= 0) return { answer: "I don't know that yet. Ingest a link, PDF or text about it, or use Teach with Gemini/Groq, then ask again.", score: 0, source: null };
   return { answer: best.doc.answer.slice(0, 1200), score: Number(best.score.toFixed(3)), source: best.doc.title };
