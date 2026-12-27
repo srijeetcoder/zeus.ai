@@ -12,7 +12,9 @@
     "check": "npm run build && npm test",
     "train": "node scripts/train-zeus-core.mjs",
     "trainer": "node training/server.mjs",
-    "auto-train": "node training/auto-train.mjs"
+    "auto-train": "node training/auto-train.mjs",
+    "export-dataset": "node training/export-dataset.mjs",
+    "kaggle-push": "node training/kaggle-push.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
