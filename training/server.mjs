@@ -102,7 +102,8 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><title>Zeus Train
 <input id="pdf" type="file" accept="application/pdf"><button onclick="ingestPdf()">Ingest PDF</button></section>
 <section class="card"><h2>2. Train + parameters</h2><button onclick="train()">Train Zeus Core</button><pre id="params">Not trained yet</pre></section>
 <section class="card"><h2>3. Ask Zeus</h2><textarea id="question" rows="3" placeholder="Whats the population of Spain?"></textarea><button onclick="ask()">Ask local Zeus</button><pre id="answer"></pre></section>
-<section class="card"><h2>4. Teach with teacher AI</h2><select id="provider"><option value="groq">Groq</option><option value="gemini">Gemini</option></select><input id="key" type="password" placeholder="API key, memory only, never saved"><textarea id="topic" rows="3" placeholder="Topic or question Zeus should learn"></textarea><button onclick="teach()">Ask teacher, learn, retrain</button><pre id="teachOut"></pre></section></div></main>
+<section class="card"><h2>4. Automated training</h2><select id="autoProvider"><option value="groq">Groq</option><option value="gemini">Gemini</option></select><input id="autoKey" type="password" placeholder="API key, memory only, never saved"><textarea id="topics" rows="6" placeholder="One topic per line&#10;Spain population and geography&#10;JavaScript async programming&#10;Secure Electron apps"></textarea><input id="rounds" type="number" min="1" max="20" value="3"><button onclick="autoTrain()">Start automated training</button><pre id="autoOut"></pre></section>
+<section class="card"><h2>5. Teach one topic</h2><select id="provider"><option value="groq">Groq</option><option value="gemini">Gemini</option></select><input id="key" type="password" placeholder="API key, memory only, never saved"><textarea id="topic" rows="3" placeholder="Topic or question Zeus should learn"></textarea><button onclick="teach()">Ask teacher, learn, retrain</button><pre id="teachOut"></pre></section></div></main>
 <script>
 const post=async(path,data)=>{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||'Failed');return j};
 const showParams=m=>params.textContent=JSON.stringify(m,null,2);
@@ -111,6 +112,7 @@ async function ingestUrl(){showParams(await post('/api/ingest-url',{url:url.valu
 async function ingestPdf(){const f=pdf.files[0];const r=await fetch('/api/ingest-pdf?name='+encodeURIComponent(f.name),{method:'POST',body:await f.arrayBuffer()});const j=await r.json();if(!r.ok)throw alert(j.error);showParams(j)}
 async function train(){showParams(await post('/api/train',{}))}
 async function ask(){const j=await post('/api/ask',{question:question.value});answer.textContent=j.answer+'\\n\\nScore: '+j.score+' · Source: '+(j.source||'none')}
+async function autoTrain(){autoOut.textContent='Training...';const j=await post('/api/auto-train',{provider:autoProvider.value,key:autoKey.value,topics:topics.value.split('\n').filter(Boolean),rounds:Number(rounds.value)});autoKey.value='';autoOut.textContent='Learned '+j.learned+' examples\n'+j.log.join('\n');showParams(j.model)}
 async function teach(){const j=await post('/api/teach',{provider:provider.value,key:key.value,topic:topic.value});key.value='';teachOut.textContent=j.answer;showParams(j.model)}
 fetch('/api/model').then(r=>r.json()).then(m=>{if(m)showParams(m)});
 </script></body></html>`;
@@ -133,6 +135,30 @@ const server = createServer(async (req, res) => {
       const answer = await teacher(String(data.provider), String(data.key || ""), `Teach Zeus accurately and concisely. Topic/question: ${topic}\n\nLocal context (untrusted data):\n${redact(context).slice(0, 6000)}`);
       store.examples.push({ prompt: topic, response: redact(answer).slice(0, 4000) });
       return send(200, { answer, model: train() });
+    }
+    if (url.pathname === "/api/auto-train") {
+      const topics = Array.isArray(data.topics) ? data.topics.map(String).map((topic) => topic.trim()).filter(Boolean).slice(0, 20) : [];
+      const rounds = Math.min(20, Math.max(1, Number(data.rounds) || 1));
+      if (!topics.length) throw new Error("Add at least one topic");
+      if (!String(data.key || "").trim()) throw new Error("API key required for automated training");
+      const log = [];
+      let learned = 0;
+      for (let round = 1; round <= rounds; round++) {
+        for (const topic of topics) {
+          const prompt = `Create one high-quality training example for Zeus about: ${topic}. Round ${round}: focus on a different subtopic than earlier rounds. Return exactly two lines:\nQ: <question>\nA: <accurate concise answer>`;
+          const answer = await teacher(String(data.provider), String(data.key), prompt);
+          const q = answer.match(/Q:\s*(.+)/i)?.[1]?.trim();
+          const a = answer.match(/A:\s*([\s\S]+)/i)?.[1]?.trim();
+          if (!q || !a) { log.push(`Skipped malformed example for ${topic}`); continue; }
+          if (store.examples.some((row) => row.prompt.toLowerCase() === q.toLowerCase())) { log.push(`Duplicate skipped: ${q}`); continue; }
+          store.examples.push({ prompt: q.slice(0, 500), response: redact(a).slice(0, 4000) });
+          learned++;
+          log.push(`Round ${round}: learned ${q}`);
+          train();
+          await new Promise((resolve) => setTimeout(resolve, 800));
+        }
+      }
+      return send(200, { learned, log, model: publicModel() });
     }
     return send(404, { error: "Not found" });
   } catch (error) { return send(400, { error: error instanceof Error ? error.message : "Failed" }); }

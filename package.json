@@ -11,7 +11,8 @@
     "start": "npm run build && electron .",
     "check": "npm run build && npm test",
     "train": "node scripts/train-zeus-core.mjs",
-    "trainer": "node training/server.mjs"
+    "trainer": "node training/server.mjs",
+    "auto-train": "node training/auto-train.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
