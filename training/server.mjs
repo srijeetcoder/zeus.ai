@@ -131,10 +131,12 @@ async function runAutoJob(job) {
     ...(job.geminiKey ? [{ provider: "gemini", key: job.geminiKey }] : []),
   ];
   let cycle = 0;
+  const cooldownUntil = {};
   while (!job.stopped) {
     cycle++;
     for (const teacherInfo of teachers) {
       if (job.stopped) break;
+      if ((cooldownUntil[teacherInfo.provider] || 0) > Date.now()) continue;
       try {
         const prompt = `${job.initialPrompt}\n\nYou are training Zeus, cycle ${cycle}, teacher ${teacherInfo.provider}. Create ONE new high-quality training example that expands Zeus knowledge or skill. Avoid repeating earlier examples. Return exactly:\nQ: <question or task>\nA: <accurate, useful answer>`;
         const answer = await teacher(teacherInfo.provider, teacherInfo.key, prompt);
@@ -148,11 +150,19 @@ async function runAutoJob(job) {
         job.log = job.log.slice(-40);
         train();
       } catch (error) {
-        job.log.push(`${teacherInfo.provider}: ${error instanceof Error ? error.message : "failed"}`);
+        const message = error instanceof Error ? error.message : "failed";
+        const limited = /429|rate|quota|limit/i.test(message);
+        const waitMs = limited ? 10 * 60 * 1000 : 30000;
+        cooldownUntil[teacherInfo.provider] = Date.now() + waitMs;
+        job.log.push(`${teacherInfo.provider}: ${message} Cooling down ${Math.round(waitMs / 1000)}s, other teacher continues.`);
         job.log = job.log.slice(-40);
-        await new Promise((resolve) => setTimeout(resolve, 5000));
       }
       await new Promise((resolve) => setTimeout(resolve, 1200));
+    }
+    if (teachers.every((teacherInfo) => (cooldownUntil[teacherInfo.provider] || 0) > Date.now())) {
+      job.log.push("Both teachers cooling down. Training pauses automatically and resumes after cooldown.");
+      job.log = job.log.slice(-40);
+      await new Promise((resolve) => setTimeout(resolve, 30000));
     }
   }
   job.running = false;
