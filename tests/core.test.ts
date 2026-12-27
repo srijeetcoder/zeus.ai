@@ -37,3 +37,11 @@ test("provider endpoints are allowlisted", () => {
   assert.equal(assertAllowedEndpoint("https://api.groq.com/openai/v1/chat/completions").hostname, "api.groq.com");
   assert.throws(() => assertAllowedEndpoint("https://evil.example/v1/chat/completions"));
 });
+
+import { answerLocal, localModelStats } from "../src/core/localModel";
+test("Zeus Core answers locally without keys", () => {
+  const answer = answerLocal("hi", createPlan("hi"));
+  assert.match(answer, /I'm Zeus/);
+  assert.match(answer, /without API keys/);
+  assert.ok(localModelStats().examples >= 10);
+});

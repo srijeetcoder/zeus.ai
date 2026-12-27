@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+const rows = readFileSync("training/zeus-seed.jsonl", "utf8").trim().split("\n").map((line) => JSON.parse(line));
+const stop = new Set("the a an and or to of in on for with is are i you me my it this that".split(" "));
+const tokenize = (text) => text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !stop.has(w));
+const docs = rows.map((row) => ({ prompt: row.prompt, response: row.response, terms: tokenize(`${row.prompt} ${row.response}`) }));
+const df = {};
+for (const doc of docs) for (const term of new Set(doc.terms)) df[term] = (df[term] || 0) + 1;
+const idf = Object.fromEntries(Object.entries(df).map(([term, count]) => [term, Math.log((docs.length + 1) / (count + 1)) + 1]));
+mkdirSync("src/data", { recursive: true });
+writeFileSync("src/data/zeusModel.json", JSON.stringify({ version: 1, trainedAt: new Date().toISOString(), docs, idf }, null, 2));
+console.log(`Zeus Core trained: ${docs.length} examples, ${Object.keys(idf).length} terms`);

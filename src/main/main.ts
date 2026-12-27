@@ -7,6 +7,7 @@ import { Vault } from "./vault";
 import { PROVIDERS } from "../core/providers";
 import { routeTask } from "../core/router";
 import { callOpenAiCompatible } from "./providerClient";
+import { answerLocal } from "../core/localModel";
 const audit: AuditEntry[] = [];
 let vault: Vault;
 function assertString(value: unknown, max = 4000): string {
@@ -22,6 +23,10 @@ function createWindow(): void {
   void win.loadFile(join(__dirname, "../renderer/index.html")).then(async () => {
     const capturePath = process.env.ZEUS_CAPTURE;
     if (!capturePath) return;
+    if (process.env.ZEUS_TASK) {
+      await win.webContents.executeJavaScript(`document.querySelector("#task").value = ${JSON.stringify(process.env.ZEUS_TASK)}; document.querySelector("#plan").click();`);
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    }
     if (process.env.ZEUS_THEME === "light" || process.env.ZEUS_THEME === "dark") {
       await win.webContents.executeJavaScript(`document.documentElement.dataset.theme = ${JSON.stringify(process.env.ZEUS_THEME)}`);
     }
@@ -56,7 +61,7 @@ app.whenReady().then(() => {
     appendAudit(audit, "task.routed", `${route.provider.id}: ${text}`);
     let response: string;
     if (route.provider.id === "zeus-local") {
-      response = `Zeus Core is handling this locally. ${route.reason} Add a Groq, OpenRouter or OpenAI key in Keys and I will route coding/research tasks to that model automatically, with the same approval gates.`;
+      response = answerLocal(text, plan);
     } else {
       const key = route.provider.credentialName ? vault.getForMainProcessOnly(route.provider.credentialName) : null;
       if (!key) throw new Error(`${route.provider.label} key is missing from the vault`);
