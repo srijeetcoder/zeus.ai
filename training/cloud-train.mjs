@@ -2,7 +2,7 @@ import { existsSync, readFileSync, appendFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const minutes = Math.min(330, Math.max(1, Number(process.env.ZEUS_CLOUD_MINUTES || 300)));
 const deadline = Date.now() + minutes * 60 * 1000;
-const prompt = process.env.ZEUS_INITIAL_PROMPT || "Train Zeus as a secure AI conductor and accurate general assistant. Generate diverse, high-quality examples covering general knowledge, programming, security, planning, testing, research and clear explanations. Increase difficulty and avoid duplicates.";
+const prompt = process.env.ZEUS_INITIAL_PROMPT || "Train Zeus like a real general AI assistant and secure AI conductor. Generate diverse, high-quality examples covering everything: science, maths, geography, history, literature, languages, ethics, philosophy, psychology, law, business, finance, health, environment, arts, sports, programming, AI, cybersecurity, privacy, research, planning, testing, debugging and clear explanations. Teach ethical reasoning, safety, honesty, uncertainty, refusing harmful requests, protecting secrets, and respecting privacy. Increase difficulty, cover new subtopics, avoid duplicates, never invent facts.";
 const teachers = [
   ...(process.env.GROQ_API_KEY ? [{ provider: "groq", key: process.env.GROQ_API_KEY }] : []),
   ...(process.env.GEMINI_API_KEY ? [{ provider: "gemini", key: process.env.GEMINI_API_KEY }] : []),
