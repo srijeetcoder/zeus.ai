@@ -1,1 +1,56 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Zeus AI</title><link rel="stylesheet" href="styles.css"></head><body><main><header><div class="mark">Z</div><div><h1>Zeus AI</h1><p>Secure local-first AI conductor</p></div><span id="vault" class="pill">Vault checking…</span></header><section class="card"><label for="task">Give Zeus a task</label><textarea id="task" rows="5" placeholder="Build a secure invoice app, test it, and prepare a deploy plan"></textarea><button id="plan">Create secure plan</button></section><section id="result" class="card muted">Week 1: planner, permissions, vault status, and audit chain are live. Provider adapters arrive next.</section></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Zeus</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="mark">Z</span><strong>Zeus</strong></div>
+    <button id="newTask" class="new-task">New task</button>
+    <nav class="nav" aria-label="Workspace">
+      <button class="nav-item active">Tasks</button>
+      <button class="nav-item">Projects</button>
+      <button class="nav-item">Skills</button>
+      <button class="nav-item">Activity</button>
+    </nav>
+    <div class="side-section">
+      <p class="side-label">Recent</p>
+      <button class="recent active">Week 1 foundation</button>
+      <button class="recent">Provider routing</button>
+      <button class="recent">Security review</button>
+    </div>
+    <div class="side-footer">
+      <span id="vault" class="vault">Vault checking…</span>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle colour theme">Light</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>What should Zeus build?</h1>
+        <p>Describe the outcome. Zeus plans first, asks before risky actions.</p>
+      </div>
+    </header>
+    <section id="thread" class="thread" aria-live="polite">
+      <div class="empty">
+        <h2>Start with a task</h2>
+        <p>Research, build, test and review — with approvals for push, deploy, spend and delete.</p>
+      </div>
+    </section>
+    <section class="composer">
+      <textarea id="task" rows="3" placeholder="Build a secure invoice app, test it, and prepare a deploy plan"></textarea>
+      <div class="composer-row">
+        <span class="hint">Local-first · keys stay in your vault</span>
+        <button id="plan" class="send">Create plan</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -19,6 +19,9 @@ function createWindow(): void {
   void win.loadFile(join(__dirname, "../renderer/index.html")).then(async () => {
     const capturePath = process.env.ZEUS_CAPTURE;
     if (!capturePath) return;
+    if (process.env.ZEUS_THEME === "light" || process.env.ZEUS_THEME === "dark") {
+      await win.webContents.executeJavaScript(`document.documentElement.dataset.theme = ${JSON.stringify(process.env.ZEUS_THEME)}`);
+    }
     await new Promise((resolve) => setTimeout(resolve, 800));
     const image = await win.webContents.capturePage();
     writeFileSync(capturePath, image.toPNG());
