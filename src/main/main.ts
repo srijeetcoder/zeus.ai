@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain } from "electron";
 import { join } from "node:path";
+import { writeFileSync } from "node:fs";
 import { createPlan } from "../core/planner";
 import { appendAudit, type AuditEntry } from "../core/audit";
 import { Vault } from "./vault";
@@ -15,7 +16,14 @@ function createWindow(): void {
     webPreferences: { preload: join(__dirname, "../preload/preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  void win.loadFile(join(__dirname, "../renderer/index.html"));
+  void win.loadFile(join(__dirname, "../renderer/index.html")).then(async () => {
+    const capturePath = process.env.ZEUS_CAPTURE;
+    if (!capturePath) return;
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    const image = await win.webContents.capturePage();
+    writeFileSync(capturePath, image.toPNG());
+    app.quit();
+  });
 }
 app.whenReady().then(() => {
   vault = new Vault(app.getPath("userData"));
