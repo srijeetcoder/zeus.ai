@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zeus Training Live</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b0b0d;color:#f5f5f7}main{max-width:980px;margin:auto;padding:36px 20px}h1{font-size:44px;letter-spacing:-.05em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px;backdrop-filter:blur(20px)}.num{font-size:38px;font-weight:900}.muted{color:#a8a8b3}.bar{height:12px;background:#24242a;border-radius:999px;overflow:hidden}.fill{height:100%;background:#f5f5f7;width:0;transition:width .6s}a{color:#fff}
+</style></head><body><main><h1>⚡ Zeus Training Live</h1><p class="muted" id="updated">Loading…</p>
+<div class="grid">
+<div class="card"><div class="muted">Cloud examples</div><div class="num" id="examples">–</div></div>
+<div class="card"><div class="muted">Cloud documents</div><div class="num" id="docs">–</div></div>
+<div class="card"><div class="muted">Topics</div><div class="num" id="topics">–</div></div>
+<div class="card"><div class="muted">Workflow</div><div class="num" id="workflow" style="font-size:26px">–</div><a id="runLink" target="_blank">Open run</a></div>
+</div>
+<div id="targets" style="margin-top:18px;display:grid;gap:14px"></div>
+<p class="muted">Auto-refresh every 30 seconds. Counts update when cloud checkpoints commit.</p>
+</main><script>
+const targets=[[1000,'Test pipeline'],[10000,'First real Kaggle fine-tune'],[50000,'Strong Zeus personality/skills'],[100000,'Serious custom model']];
+async function count(path){const r=await fetch('https://raw.githubusercontent.com/srijeetcoder/zeus.ai/main/'+path+'?t='+Date.now());const t=await r.text();return t.trim()?t.trim().split('\n').length:0}
+async function refresh(){
+ const [examples,docs]=await Promise.all([count('training/cloud-examples.jsonl'),count('training/cloud-docs.jsonl')]);
+ const topics=await (await fetch('https://raw.githubusercontent.com/srijeetcoder/zeus.ai/main/training/topics.json?t='+Date.now())).json();
+ const runs=await (await fetch('https://api.github.com/repos/srijeetcoder/zeus.ai/actions/workflows/zeus-cloud-training.yml/runs?per_page=1')).json();
+ const run=runs.workflow_runs?.[0];
+ document.getElementById('examples').textContent=examples.toLocaleString();
+ document.getElementById('docs').textContent=docs.toLocaleString();
+ document.getElementById('topics').textContent=topics.length.toLocaleString();
+ document.getElementById('workflow').textContent=run?run.status:'unknown';
+ document.getElementById('runLink').href=run?.html_url||'#';
+ document.getElementById('targets').innerHTML=targets.map(([n,label])=>`<div class="card"><b>${label}</b><div class="muted">${examples.toLocaleString()} / ${n.toLocaleString()} (${Math.min(100,examples/n*100).toFixed(1)}%)</div><div class="bar"><div class="fill" style="width:${Math.min(100,examples/n*100)}%"></div></div></div>`).join('');
+ document.getElementById('updated').textContent='Updated '+new Date().toLocaleTimeString();
+}
+refresh();setInterval(refresh,30000);
+</script></body></html>
