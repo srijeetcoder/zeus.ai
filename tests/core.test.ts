@@ -45,3 +45,12 @@ test("Zeus Core answers locally without keys", () => {
   assert.match(answer, /without API keys/);
   assert.ok(localModelStats().examples >= 10);
 });
+
+import { addMemory, projectBrief, recallProject, type ProjectMemory } from "../src/core/projectMemory";
+test("project memory is isolated and redacted", () => {
+  const store: ProjectMemory[] = [];
+  addMemory(store, "zeus", "decision", "Use api_key=secret-value in vault only", "2026-12-28T00:00:00.000Z");
+  addMemory(store, "mindtrack", "outcome", "Finale pitched", "2026-12-28T00:00:00.000Z");
+  assert.equal(recallProject(store, "zeus").length, 1);
+  assert.equal(projectBrief(store, "zeus").includes("secret-value"), false);
+});
