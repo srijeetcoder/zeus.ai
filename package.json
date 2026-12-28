@@ -18,7 +18,8 @@
     "benchmark": "node training/benchmark.mjs",
     "training-status": "node training/status.mjs",
     "auto-ingest": "node training/auto-ingest.mjs",
-    "benchmark-heldout": "node training/benchmark-heldout.mjs"
+    "benchmark-heldout": "node training/benchmark-heldout.mjs",
+    "import-public": "node training/import-public-datasets.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
