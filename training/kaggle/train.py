@@ -1,3 +1,5 @@
+import subprocess, sys
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "trl", "peft", "bitsandbytes", "accelerate"])
 """Kaggle QLoRA training for Zeus. Run on a Kaggle GPU notebook."""
 import json, os
 from datasets import Dataset
