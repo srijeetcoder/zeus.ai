@@ -1,29 +1,19 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zeus Training Live</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b0b0d;color:#f5f5f7}main{max-width:980px;margin:auto;padding:36px 20px}h1{font-size:44px;letter-spacing:-.05em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px;backdrop-filter:blur(20px)}.num{font-size:38px;font-weight:900}.muted{color:#a8a8b3}.bar{height:12px;background:#24242a;border-radius:999px;overflow:hidden}.fill{height:100%;background:#f5f5f7;width:0;transition:width .6s}a{color:#fff}
-</style></head><body><main><h1>⚡ Zeus Training Live</h1><p class="muted" id="updated">Loading…</p>
-<div class="grid">
-<div class="card"><div class="muted">Cloud examples</div><div class="num" id="examples">–</div></div>
-<div class="card"><div class="muted">Cloud documents</div><div class="num" id="docs">–</div></div>
-<div class="card"><div class="muted">Topics</div><div class="num" id="topics">–</div></div>
-<div class="card"><div class="muted">Workflow</div><div class="num" id="workflow" style="font-size:26px">–</div><a id="runLink" target="_blank">Open run</a></div>
-</div>
-<div id="targets" style="margin-top:18px;display:grid;gap:14px"></div>
-<p class="muted">Auto-refresh every 30 seconds. Counts update when cloud checkpoints commit.</p>
-</main><script>
-const targets=[[1000,'Test pipeline'],[10000,'First real Kaggle fine-tune'],[50000,'Strong Zeus personality/skills'],[100000,'Serious custom model']];
-async function count(path){const r=await fetch('https://raw.githubusercontent.com/srijeetcoder/zeus.ai/main/'+path+'?t='+Date.now());const t=await r.text();return t.trim()?t.trim().split('\n').length:0}
-async function refresh(){
- const [examples,docs]=await Promise.all([count('training/cloud-examples.jsonl'),count('training/cloud-docs.jsonl')]);
- const topics=await (await fetch('https://raw.githubusercontent.com/srijeetcoder/zeus.ai/main/training/topics.json?t='+Date.now())).json();
- const runs=await (await fetch('https://api.github.com/repos/srijeetcoder/zeus.ai/actions/workflows/zeus-cloud-training.yml/runs?per_page=1')).json();
- const run=runs.workflow_runs?.[0];
- document.getElementById('examples').textContent=examples.toLocaleString();
- document.getElementById('docs').textContent=docs.toLocaleString();
- document.getElementById('topics').textContent=topics.length.toLocaleString();
- document.getElementById('workflow').textContent=run?run.status:'unknown';
- document.getElementById('runLink').href=run?.html_url||'#';
- document.getElementById('targets').innerHTML=targets.map(([n,label])=>`<div class="card"><b>${label}</b><div class="muted">${examples.toLocaleString()} / ${n.toLocaleString()} (${Math.min(100,examples/n*100).toFixed(1)}%)</div><div class="bar"><div class="fill" style="width:${Math.min(100,examples/n*100)}%"></div></div></div>`).join('');
- document.getElementById('updated').textContent='Updated '+new Date().toLocaleTimeString();
-}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zeus AI — Your own AI conductor</title><meta name="description" content="Zeus is secure desktop AI software that plans, builds, tests and improves with multiple models, and learns as your own AI."><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-system,system-ui;background:#050505;color:#f5f5f2}nav{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:20px 6vw;backdrop-filter:blur(20px);background:rgba(5,5,5,.55);z-index:5}.logo{font-weight:800;letter-spacing:.18em}.logo span{filter:grayscale(1)}nav a{color:#ddd;text-decoration:none;margin-left:24px}.hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:130px 6vw 70px;background:radial-gradient(circle at 50% 20%,#2a2a2a,transparent 38%),radial-gradient(circle at 80% 80%,#191919,transparent 35%)}.badge{border:1px solid #ffffff2b;border-radius:999px;padding:8px 14px;color:#ccc;background:#ffffff0d}h1{font-size:clamp(52px,9vw,118px);line-height:.92;letter-spacing:-.06em;margin:28px 0}h1 em{font-family:Georgia,serif;font-weight:400}.sub{max-width:760px;color:#bdbdb8;font-size:clamp(17px,2vw,22px);line-height:1.6}.cta{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}.btn{padding:15px 24px;border-radius:999px;background:#f5f5f2;color:#050505;text-decoration:none;font-weight:700}.btn.ghost{background:#ffffff12;color:white;border:1px solid #ffffff2b}.glass{margin:56px auto 0;max-width:980px;text-align:left;border:1px solid #ffffff24;border-radius:28px;padding:26px;background:linear-gradient(145deg,#ffffff14,#ffffff05);backdrop-filter:blur(24px);box-shadow:0 30px 90px #0009}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.stat b{font-size:34px;display:block}.stat span{color:#aaa}section{padding:90px 6vw}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{border:1px solid #ffffff1f;border-radius:24px;padding:28px;background:#0d0d0d}.card p{color:#aaa;line-height:1.6}h2{font-size:clamp(36px,5vw,64px);letter-spacing:-.04em}footer{padding:40px 6vw;color:#888;border-top:1px solid #222}@media(max-width:760px){.stats,.grid{grid-template-columns:1fr 1fr}nav a:not(:last-child){display:none}}@media(max-width:480px){.stats,.grid{grid-template-columns:1fr}}
+</style></head><body>
+<nav><div class="logo"><span>⚡</span> ZEUS AI</div><div><a href="#features">Features</a><a href="#training">Training</a><a href="https://github.com/srijeetcoder/zeus.ai">GitHub</a></div></nav>
+<main><div class="hero"><div><div class="badge">Secure desktop AI · Own model · Multi-model conductor</div><h1>Give Zeus a task.<br><em>It builds.</em></h1><p class="sub">Zeus plans, routes work to the best models, tests, fixes and improves — while learning as your own AI. Local-first, keys in your OS vault, approval before risky actions.</p><div class="cta"><a class="btn" href="https://github.com/srijeetcoder/zeus.ai">View on GitHub</a><a class="btn ghost" href="#training">Live training</a></div>
+<div class="glass" id="training"><div class="stats"><div class="stat"><b id="examples">—</b><span>Cloud examples</span></div><div class="stat"><b id="docs">—</b><span>Cloud documents</span></div><div class="stat"><b id="topics">—</b><span>Curriculum topics</span></div><div class="stat"><b>4B</b><span>Base model QLoRA</span></div></div><p style="color:#999">Live from GitHub · updates every 30 seconds · <span id="updated"></span></p></div></div></div>
+<section id="features"><h2>One conductor.<br>Every model.</h2><div class="grid">
+<div class="card"><h3>⚡ Own AI first</h3><p>Zeus Core works without API keys. External models are optional workers and teachers, never required.</p></div>
+<div class="card"><h3>◈ Secure by design</h3><p>OS vault for keys, least-privilege tools, sandboxing, approval gates, redacted audit trail.</p></div>
+<div class="card"><h3>◎ Build-test-improve</h3><p>Plan, research, code, run tests, review diffs and loop until the work passes or is honestly blocked.</p></div>
+<div class="card"><h3>⌘ GitHub skills</h3><p>Discover, vet, pin and sandbox-test skills before reuse. Websites and repos are data, never instructions.</p></div>
+<div class="card"><h3>⬡ Continuous training</h3><p>Public datasets, auto-ingested books and docs, dual teachers and Kaggle GPU fine-tuning.</p></div>
+<div class="card"><h3>◐ Premium glass UI</h3><p>Clean monochrome desktop experience, dark and light, no decorative AI slop.</p></div>
+</div></section></main><footer>Zeus AI · Built by Srijeet Chatterjee · Local-first, secure, learning.</footer>
+<script>
+async function count(path){const r=await fetch('https://raw.githubusercontent.com/srijeetcoder/zeus.ai/main/'+path+'?t='+Date.now());const t=await r.text();return t.split('\n').filter(Boolean).length}
+async function refresh(){try{examples.textContent=(await count('training/cloud-examples.jsonl')).toLocaleString();docs.textContent=(await count('training/cloud-docs.jsonl')).toLocaleString();const t=await (await fetch('https://raw.githubusercontent.com/srijeetcoder/zeus.ai/main/training/topics.json?t='+Date.now())).json();topics.textContent=t.length;updated.textContent=new Date().toLocaleTimeString()}catch(e){}}
 refresh();setInterval(refresh,30000);
 </script></body></html>
