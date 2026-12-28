@@ -8,7 +8,10 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from trl import SFTConfig, SFTTrainer
 import torch
 BASE = os.environ.get("ZEUS_BASE_MODEL", "Qwen/Qwen3-4B-Instruct-2507")
-DATA = "/kaggle/input/zeus-training/zeus-training.jsonl"
+import glob
+_candidates = glob.glob("/kaggle/input/**/*.jsonl", recursive=True)
+print("Input files:", _candidates)
+DATA = _candidates[0]
 OUT = "/kaggle/working/zeus-adapter"
 rows = [json.loads(line) for line in open(DATA)]
 tokenizer = AutoTokenizer.from_pretrained(BASE)
