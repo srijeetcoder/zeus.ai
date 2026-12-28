@@ -20,15 +20,39 @@ async function callTeacher(provider, key, cycle) {
   if (provider === "groq") {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: JSON.stringify({ model: "openai/gpt-oss-20b", messages: [{ role: "user", content: text }], temperature: 0.7 }) });
     const data = await response.json();
-    if (!response.ok) throw new Error(`Groq ${response.status}`);
+    if (!response.ok) throw new Error(`Groq ${response.status}: ${JSON.stringify(data).slice(0,300)}`);
     return data.choices?.[0]?.message?.content || "";
   }
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ parts: [{ text }] }] }) });
   const data = await response.json();
-  if (!response.ok) throw new Error(`Gemini ${response.status}`);
+  if (!response.ok) throw new Error(`Gemini ${response.status}: ${JSON.stringify(data).slice(0,300)}`);
   return data.candidates?.[0]?.content?.parts?.map((part) => part.text).join("") || "";
 }
+function checkpoint() {
+  if (!process.env.GITHUB_ACTIONS) return;
+  execFileSync("git", ["config", "user.name", "zeus-training"]);
+  execFileSync("git", ["config", "user.email", "zeus-training@users.noreply.github.com"]);
+  execFileSync("git", ["add", "training/cloud-examples.jsonl", "training/cloud-docs.jsonl", "training/topics.json"]);
+  try { execFileSync("git", ["commit", "-m", "Cloud training examples"]); } catch { return; }
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      execFileSync("git", ["pull", "--rebase"], { stdio: "inherit" });
+      execFileSync("git", ["push"], { stdio: "inherit" });
+      console.log("Checkpoint committed to GitHub");
+      return;
+    } catch (error) {
+      if (attempt === 2) throw new Error(`Checkpoint push failed after retry: ${error.message}`);
+    }
+  }
+}
+let healthy = 0;
+for (const teacher of teachers) {
+  try { await callTeacher(teacher.provider, teacher.key, 0); healthy++; console.log(`${teacher.provider} health check passed`); }
+  catch (error) { console.log(`${teacher.provider} health check failed: ${error.message}`); }
+}
+if (!healthy) throw new Error("All teacher health checks failed; stopping immediately");
 try { execFileSync("node", ["training/auto-ingest.mjs"], { stdio: "inherit" }); } catch {}
+checkpoint();
 let learned = 0;
 let cycle = 0;
 const cooldown = {};
@@ -56,16 +80,7 @@ while (Date.now() < deadline) {
           console.log(`Curriculum expanded to ${topics.length} topics`);
         } catch {}
       }
-      if (process.env.GITHUB_ACTIONS && learned % 50 === 0) {
-        try {
-          execFileSync("git", ["config", "user.name", "zeus-training"]);
-          execFileSync("git", ["config", "user.email", "zeus-training@users.noreply.github.com"]);
-          execFileSync("git", ["add", "training/cloud-examples.jsonl", "training/cloud-docs.jsonl", "training/topics.json"]);
-          execFileSync("git", ["commit", "-m", "Cloud training examples"]);
-          execFileSync("git", ["push"]);
-          console.log("Checkpoint committed to GitHub");
-        } catch (error) { console.log(`Checkpoint commit failed: ${error.message}`); }
-      }
+      if (learned % 10 === 0) checkpoint();
     } catch (error) {
       console.log(`${teacher.provider} cooldown: ${error.message}`);
       cooldown[teacher.provider] = Date.now() + 10 * 60 * 1000;
@@ -74,5 +89,6 @@ while (Date.now() < deadline) {
   }
   if (teachers.every((teacher) => (cooldown[teacher.provider] || 0) > Date.now())) await new Promise((resolve) => setTimeout(resolve, 30000));
 }
+checkpoint();
 console.log(`Cloud training learned ${learned} examples`);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Zeus training\n\nLearned this run: ${learned}\nTotal known examples: ${existing.size}\n`);
