@@ -51,6 +51,7 @@ for (const teacher of teachers) {
   catch (error) { console.log(`${teacher.provider} health check failed: ${error.message}`); }
 }
 if (!healthy) throw new Error("All teacher health checks failed; stopping immediately");
+try { execFileSync("node", ["training/import-public-datasets.mjs"], { stdio: "inherit" }); } catch {}
 try { execFileSync("node", ["training/auto-ingest.mjs"], { stdio: "inherit" }); } catch {}
 checkpoint();
 let learned = 0;
