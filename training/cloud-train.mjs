@@ -16,7 +16,7 @@ for (const file of ["training/zeus-seed.jsonl", "training/cloud-examples.jsonl"]
   }
 }
 async function callTeacher(provider, key, cycle) {
-  const text = `${prompt}\n\nCycle ${cycle}, teacher ${provider}. Create ONE new training example. Return exactly:\nQ: <question or task>\nA: <accurate useful answer>`;
+  const text = `${prompt}\n\nCycle ${cycle}, teacher ${provider}. Create FIVE new training examples. Return exactly five blocks:\nQ: <question or task>\nA: <accurate useful answer>\n---`;
   if (provider === "groq") {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: JSON.stringify({ model: "openai/gpt-oss-20b", messages: [{ role: "user", content: text }], temperature: 0.7 }) });
     const data = await response.json();
@@ -63,13 +63,15 @@ while (Date.now() < deadline) {
     if ((cooldown[teacher.provider] || 0) > Date.now()) continue;
     try {
       const answer = await callTeacher(teacher.provider, teacher.key, cycle);
-      const q = answer.match(/Q:\s*(.+)/i)?.[1]?.trim();
-      const a = answer.match(/A:\s*([\s\S]+)/i)?.[1]?.trim();
-      if (!q || !a || existing.has(q.toLowerCase())) continue;
-      existing.add(q.toLowerCase());
-      appendFileSync("training/cloud-examples.jsonl", JSON.stringify({ prompt: q.slice(0, 500), response: a.slice(0, 4000) }) + "\n");
-      learned++;
-      console.log(`${teacher.provider} learned ${learned}: ${q}`);
+      for (const block of answer.split(/\n---+\n/)) {
+        const q = block.match(/Q:\s*(.+)/i)?.[1]?.trim();
+        const a = block.match(/A:\s*([\s\S]+)/i)?.[1]?.trim();
+        if (!q || !a || existing.has(q.toLowerCase())) continue;
+        existing.add(q.toLowerCase());
+        appendFileSync("training/cloud-examples.jsonl", JSON.stringify({ prompt: q.slice(0, 500), response: a.slice(0, 4000) }) + "\n");
+        learned++;
+        console.log(`${teacher.provider} learned ${learned}: ${q}`);
+      }
       if (learned % 100 === 0) {
         try {
           const expansion = await callTeacher(teacher.provider, teacher.key, cycle + 100000);
@@ -83,9 +85,9 @@ while (Date.now() < deadline) {
       if (learned % 10 === 0) checkpoint();
     } catch (error) {
       console.log(`${teacher.provider} cooldown: ${error.message}`);
-      cooldown[teacher.provider] = Date.now() + 10 * 60 * 1000;
+      cooldown[teacher.provider] = Date.now() + (/429|rate|quota|limit/i.test(error.message) ? 15 : 2) * 60 * 1000;
     }
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, 15000));
   }
   if (teachers.every((teacher) => (cooldown[teacher.provider] || 0) > Date.now())) await new Promise((resolve) => setTimeout(resolve, 30000));
 }
