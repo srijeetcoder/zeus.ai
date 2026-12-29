@@ -3,6 +3,9 @@ import {appendFileSync,existsSync,readFileSync} from 'node:fs';
 const sources=[
  {name:'databricks/databricks-dolly-15k',config:'default',split:'train',map:r=>({prompt:r.instruction+(r.context?'\n'+r.context:''),response:r.response})},
  {name:'yahma/alpaca-cleaned',config:'default',split:'train',map:r=>({prompt:r.instruction+(r.input?'\n'+r.input:''),response:r.output})},
+ {name:'sahil2801/CodeAlpaca-20k',config:'default',split:'train',map:r=>({prompt:r.instruction+(r.input?'\n'+r.input:''),response:r.output})},
+ {name:'openai/gsm8k',config:'main',split:'train',map:r=>({prompt:r.question,response:r.answer})},
+ {name:'Open-Orca/OpenOrca',config:'default',split:'train',map:r=>({prompt:r.question,response:r.response})},
 ];
 const existing=new Set(existsSync('training/cloud-examples.jsonl')?readFileSync('training/cloud-examples.jsonl','utf8').split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l).prompt.toLowerCase()}catch{return ''}}):[]);
 let added=0;
