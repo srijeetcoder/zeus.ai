@@ -3,6 +3,8 @@ function count(file) { return existsSync(file) ? readFileSync(file, "utf8").spli
 const local = existsSync("training/local-store.json") ? JSON.parse(readFileSync("training/local-store.json", "utf8")) : {};
 console.log(`Seed examples: ${count("training/zeus-seed.jsonl")}`);
 console.log(`Cloud examples: ${count("training/cloud-examples.jsonl")}`);
+const cloudText=existsSync("training/cloud-examples.jsonl")?readFileSync("training/cloud-examples.jsonl","utf8"):"";
+console.log(`Approx cloud tokens: ${Math.round(cloudText.length/4).toLocaleString()} / 25,000,000 target`);
 console.log(`Local examples: ${local.examples?.length || 0}`);
 console.log(`Local documents: ${local.model?.documents || 0}`);
 console.log(`Vocabulary: ${local.model?.vocabulary || 0}`);

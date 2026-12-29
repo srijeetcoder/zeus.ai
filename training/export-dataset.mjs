@@ -6,4 +6,5 @@ const rows = [...seed, ...cloud, ...(store.examples || [])];
 const unique = [...new Map(rows.map((row) => [row.prompt.toLowerCase(), row])).values()];
 mkdirSync("training/kaggle/data", { recursive: true });
 writeFileSync("training/kaggle/data/zeus-training.jsonl", unique.map((row) => JSON.stringify({ messages: [{ role: "user", content: row.prompt }, { role: "assistant", content: row.response }] })).join("\n") + "\n");
+console.log(`Approx tokens: ${Math.round(unique.reduce((n,r)=>n+r.prompt.length+r.response.length,0)/4).toLocaleString()}`);
 console.log(`Exported ${unique.length} examples to training/kaggle/data/zeus-training.jsonl`);
