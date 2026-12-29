@@ -195,5 +195,22 @@
   "# Configure logging",
   "logger = logging.getLogger(\"TelemetryConsumer\")",
   "class SlidingWindowRateLimiter:",
-  "\"\"\""
+  "\"\"\"",
+  "To secure this architecture, implement the following mitigations:",
+  "Pathophysiology:**",
+  "Diagnostic Comparison:**",
+  "Duplex Ultrasound (DUS):**",
+  "Pros:* No ionizing radiation, no nephrotoxic contrast agents, cost-effective.",
+  "Renal Angiography (Catheter-based / Digital Subtraction Angiography - DSA):**",
+  "import aiohttp",
+  "async def fetch_data(url, retries=3):",
+  "for i in range(retries):",
+  "try:",
+  "async with aiohttp.ClientSession() as session:",
+  "async with session.get(url) as response:",
+  "if response.status == 429:",
+  "await asyncio.sleep(2 ** i)",
+  "continue",
+  "response.raise_for_status()",
+  "return await json.loads(await response.text())"
 ]
