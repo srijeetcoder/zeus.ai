@@ -7,7 +7,7 @@ const sources=[
 const existing=new Set(existsSync('training/cloud-examples.jsonl')?readFileSync('training/cloud-examples.jsonl','utf8').split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l).prompt.toLowerCase()}catch{return ''}}):[]);
 let added=0;
 for(const s of sources){
- for(let offset=0;offset<5000;offset+=100){
+ for(let offset=0;offset<20000;offset+=100){
   const url=`https://datasets-server.huggingface.co/rows?dataset=${encodeURIComponent(s.name)}&config=${s.config}&split=${s.split}&offset=${offset}&length=100`;
   const res=await fetch(url); if(!res.ok){console.log(s.name,res.status);break;}
   const data=await res.json(); if(!data.rows?.length)break;
