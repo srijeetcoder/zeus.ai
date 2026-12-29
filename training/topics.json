@@ -212,5 +212,22 @@
   "await asyncio.sleep(2 ** i)",
   "continue",
   "response.raise_for_status()",
-  "return await json.loads(await response.text())"
+  "return await json.loads(await response.text())",
+  "Counterexample:* Consider a knapsack capacity $W = 50$.",
+  "Item 1: Value $v_1 = 60$, Weight $w_1 = 10$ (Ratio = 6)",
+  "Item 2: Value $v_2 = 100$, Weight $w_2 = 20$ (Ratio = 5)",
+  "Item 3: Value $v_3 = 120$, Weight $w_3 = 30$ (Ratio = 4)",
+  "Constitutional and Due Process Concerns (U.S. Context):**",
+  "Below is a secure implementation:",
+  "import json",
+  "import sys",
+  "Safely parses an untrusted JSON string with strict validation on payload size",
+  "and nesting depth to prevent memory exhaustion and stack overflow attacks.",
+  ":param json_str: The raw JSON string to parse.",
+  ":param max_length: Maximum allowed string length in bytes (default: 1MB).",
+  ":param max_depth: Maximum allowed nesting depth to prevent recursion attacks.",
+  ":return: Parsed Python object (dict/list) or None if validation/parsing fails.",
+  "if not isinstance(json_str, str):",
+  "return None",
+  "# 1. Enforce payload size limit to prevent memory exhaustion"
 ]
