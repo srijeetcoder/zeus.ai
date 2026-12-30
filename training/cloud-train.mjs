@@ -36,7 +36,7 @@ function checkpoint() {
   try { execFileSync("git", ["commit", "-m", "Cloud training examples"]); } catch { return; }
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      execFileSync("git", ["pull", "--rebase"], { stdio: "inherit" });
+      try { execFileSync("git", ["pull", "--rebase", "-X", "union"], { stdio: "inherit" }); } catch { try { execFileSync("git", ["rebase", "--abort"], { stdio: "inherit" }); } catch {} execFileSync("git", ["pull", "--no-rebase", "-X", "union"], { stdio: "inherit" }); }
       execFileSync("git", ["push"], { stdio: "inherit" });
       console.log("Checkpoint committed to GitHub");
       return;
