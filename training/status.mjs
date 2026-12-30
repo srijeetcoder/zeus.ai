@@ -10,4 +10,4 @@ console.log(`Local documents: ${local.model?.documents || 0}`);
 console.log(`Vocabulary: ${local.model?.vocabulary || 0}`);
 console.log(`Parameters: ${local.model?.parameters || 0}`);
 console.log("Cloud run: https://github.com/srijeetcoder/zeus.ai/actions/workflows/zeus-cloud-training.yml");
-console.log("Kaggle run: https://www.kaggle.com/code/csrijeet/zeus-training-run");
+console.log("Kaggle run: https://www.kaggle.com/code/zeusaiwithmuse/zeus-training-run");

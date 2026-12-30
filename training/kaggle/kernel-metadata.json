@@ -1,5 +1,5 @@
 {
-  "id": "csrijeet/zeus-training-run",
+  "id": "zeusaiwithmuse/zeus-training-run",
   "title": "Zeus Training Run",
   "code_file": "train.py",
   "language": "python",
@@ -8,7 +8,7 @@
   "enable_gpu": true,
   "enable_internet": true,
   "dataset_sources": [
-    "csrijeet/zeus-training"
+    "zeusaiwithmuse/zeus-training"
   ],
   "competition_sources": [],
   "kernel_sources": []

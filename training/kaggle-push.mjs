@@ -8,4 +8,4 @@ function run(args) { const command = process.platform === "win32" ? "py" : "kagg
 try { run(["datasets", "create", "-p", "training/kaggle/data", "-r", "zip"]); }
 catch { run(["datasets", "version", "-p", "training/kaggle/data", "-m", "Zeus training update", "-r", "zip"]); }
 run(["kernels", "push", "-p", "training/kaggle"]);
-console.log("Kaggle kernel pushed. Check status: kaggle kernels status csrijeet/zeus-training-run");
+console.log("Kaggle kernel pushed. Check status: kaggle kernels status zeusaiwithmuse/zeus-training-run");
