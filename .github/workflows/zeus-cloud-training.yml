@@ -33,7 +33,7 @@ jobs:
           mkdir -p ~/.kaggle
           printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
           chmod 600 ~/.kaggle/access_token
-          python3 -m kaggle datasets version -p training/kaggle/data -m "Zeus training update" -r zip || true
+          python3 -m kaggle datasets create -p training/kaggle/data -r zip || python3 -m kaggle datasets version -p training/kaggle/data -m "Zeus training update" -r zip || true
           python3 -m kaggle kernels push -p training/kaggle || true
       - name: Commit learned examples
         if: always()
