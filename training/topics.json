@@ -267,5 +267,21 @@
   "if length == 2:",
   "dp[i][j] = 2",
   "else:",
-  "dp[i][j] = dp[i + 1][j - 1] + 2"
+  "dp[i][j] = dp[i + 1][j - 1] + 2",
+  "Q: **Physics & Quantum Mechanics**",
+  "For a one‑dimensional harmonic oscillator",
+  "V(x)=\\tfrac{1}{2}kx^2,\\qquad k=2~\\text{N/m},\\quad m=0.1~\\text{kg}.",
+  "Classical period**",
+  "The angular frequency is",
+  "\\omega=\\sqrt{\\frac{k}{m}}=\\sqrt{\\frac{2}{0.1}}=\\sqrt{20}=4.4721~\\text{rad/s}.",
+  "Hence the classical period",
+  "T_{\\text{cl}}=\\frac{2\\pi}{\\omega}=2\\pi\\sqrt{\\frac{m}{k}}",
+  "=2\\pi\\sqrt{\\frac{0.1}{2}}\\approx1.405~\\text{s}.",
+  "Quantum energy spacing**",
+  "Quantum energies are",
+  "E_n=\\left(n+\\tfrac{1}{2}\\right)\\hbar\\omega,",
+  "so the spacing between adjacent levels is",
+  "\\Delta E=E_{n+1}-E_n=\\hbar\\omega.",
+  "The transition frequency is",
+  "f_{\\text{qm}}=\\frac{\\Delta E}{h}=\\frac{\\hbar\\omega"
 ]
