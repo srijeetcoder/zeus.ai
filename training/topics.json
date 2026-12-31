@@ -298,5 +298,10 @@
   "# import io",
   "# stream = io.BytesIO(b\"Secure AI Conductor data stream simulation.\")",
   "# for data, sha256_hash in generate_secure_chunks(stream, chunk_size=10):",
-  "#     print(f\"Hash: {sha256_hash}, Data length: {len(data)}\")"
+  "#     print(f\"Hash: {sha256_hash}, Data length: {len(data)}\")",
+  "GDPR (General Data Protection Regulation):**",
+  "EU Artificial Intelligence Act (AI Act):**",
+  "Interaction with Hemoglobin (Blood):**",
+  "Interaction with Cytochrome c Oxidase (Complex IV in Mitochondria):**",
+  "Conditions for preferring a spinlock:**"
 ]
