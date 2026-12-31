@@ -283,5 +283,20 @@
   "so the spacing between adjacent levels is",
   "\\Delta E=E_{n+1}-E_n=\\hbar\\omega.",
   "The transition frequency is",
-  "f_{\\text{qm}}=\\frac{\\Delta E}{h}=\\frac{\\hbar\\omega"
+  "f_{\\text{qm}}=\\frac{\\Delta E}{h}=\\frac{\\hbar\\omega",
+  "import hashlib",
+  "from typing import Generator, Tuple",
+  "Reads a file stream in chunks, yielding the chunk data and its",
+  "cryptographic SHA-256 hash to ensure collision resistance and integrity.",
+  "chunk = file_stream.read(chunk_size)",
+  "if not chunk:",
+  "hasher = hashlib.sha256()",
+  "hasher.update(chunk)",
+  "digest = hasher.hexdigest()",
+  "yield chunk, digest",
+  "# Example usage:",
+  "# import io",
+  "# stream = io.BytesIO(b\"Secure AI Conductor data stream simulation.\")",
+  "# for data, sha256_hash in generate_secure_chunks(stream, chunk_size=10):",
+  "#     print(f\"Hash: {sha256_hash}, Data length: {len(data)}\")"
 ]
