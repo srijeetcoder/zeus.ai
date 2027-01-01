@@ -329,5 +329,21 @@
   "We use integration by parts, where \\(\\int u\\,dv = uv - \\int v\\,du\\).",
   "First application**",
   "Let \\(u = x^{2}\\) → \\(du = 2x\\,dx\\).",
-  "Let \\(dv = e^{x}\\,dx\\) → \\(v = e^{x}\\"
+  "Let \\(dv = e^{x}\\,dx\\) → \\(v = e^{x}\\",
+  "Physical Manifestation:**",
+  "Mitigation Strategies & Solutions:**",
+  "async def worker(id, queue):",
+  "item = await queue.get()",
+  "if item is None:",
+  "if item == \"fail\":",
+  "raise RuntimeError(f\"Worker {id} encountered fatal error\")",
+  "print(f\"Worker {id} processed {item}\")",
+  "queue.task_done()",
+  "async def main():",
+  "queue = asyncio.Queue()",
+  "for i in range(5):",
+  "queue.put_nowait(i)",
+  "queue.put_nowait(\"fail\")",
+  "tasks = [asyncio.create_task(worker(i, queue)) for i in range(3)]",
+  "await queue.join()"
 ]
