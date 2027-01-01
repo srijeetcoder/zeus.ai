@@ -345,5 +345,21 @@
   "queue.put_nowait(i)",
   "queue.put_nowait(\"fail\")",
   "tasks = [asyncio.create_task(worker(i, queue)) for i in range(3)]",
-  "await queue.join()"
+  "await queue.join()",
+  "Finality:**",
+  "Trust Assumptions:**",
+  "Data Availability (DA):**",
+  "Computation Overhead:**",
+  "Core Principles of ZTNA:**",
+  "Fundamental Differences from Perimeter-Based Security:**",
+  "Impact on High-Stakes Boards:**",
+  "Structural Interventions for Mitigation:**",
+  "The Three Primary Phases:**",
+  "Supervised Fine-Tuning (SFT):**",
+  "Reward Model (RM) Training:**",
+  "Reinforcement Learning via Policy Optimization:**",
+  "Reward Hacking and Its Impact:**",
+  "Basis of Extraterritorial Jurisdiction:**",
+  "Enforcement Mechanisms and Practical Challenges:**",
+  "Compliance Strategies:**"
 ]
